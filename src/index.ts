@@ -11,25 +11,52 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
-const html = `<!doctype html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Agent-Ready Store</title>
-</head>
-<body>
-	<h1>Agent-Ready Store</h1>
-	<p>A small store designed for humans and AI agents.</p>
-</body>
-</html>`;
+import { products } from './catalog';
+
+function renderStorePage(): string {
+	const productCards = products
+		.map(
+			(product) => `
+				<article>
+					<h2>${product.name}</h2>
+					<p>${product.description}</p>
+					<p>${product.price.toFixed(2)} ${product.currency}</p>
+					<p>Available: ${product.quantity > 0 ? 'Yes' : 'No'}</p>
+				</article>
+			`,
+		)
+		.join('\n');
+
+	return `<!doctype html>
+		<html lang="en">
+		<head>
+			<meta charset="UTF-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1.0">
+			<title>Agent-Ready Store</title>
+		</head>
+		<body>
+			<h1>Agent-Ready Store</h1>
+			<p>A small store designed for humans and AI agents.</p>
+
+			<section>
+				${productCards}
+			</section>
+		</body>
+		</html>`;
+		}
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
-		return new Response(html, {
+		const url = new URL(request.url);
+
+		if (url.pathname !== '/') {
+			return new Response('Not found', { status: 404 });
+		}
+
+		return new Response(renderStorePage(), {
 			headers: {
 				'content-type': 'text/html; charset=UTF-8',
-			}
+			},
 		});
 	},
 } satisfies ExportedHandler<Env>;
