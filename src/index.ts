@@ -1,16 +1,3 @@
-/**
- * Welcome to Cloudflare Workers! This is your first worker.
- *
- * - Run `npm run dev` in your terminal to start a development server
- * - Open a browser tab at http://localhost:8787/ to see your worker in action
- * - Run `npm run deploy` to publish your worker
- *
- * Bind resources to your worker in `wrangler.jsonc`. After adding bindings, a type definition for the
- * `Env` object can be regenerated with `npm run cf-typegen`.
- *
- * Learn more at https://developers.cloudflare.com/workers/
- */
-
 import { products } from './catalog';
 
 function renderStorePage(): string {
@@ -28,22 +15,39 @@ function renderStorePage(): string {
 		.join('\n');
 
 	return `<!doctype html>
-		<html lang="en">
-		<head>
-			<meta charset="UTF-8">
-			<meta name="viewport" content="width=device-width, initial-scale=1.0">
-			<title>Agent-Ready Store</title>
-		</head>
-		<body>
-			<h1>Agent-Ready Store</h1>
-			<p>A small store designed for humans and AI agents.</p>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Agent-Ready Store</title>
+</head>
+<body>
+	<h1>Agent-Ready Store</h1>
+	<p>A small store designed for humans and AI agents.</p>
+	<section>
+		${productCards}
+	</section>
+</body>
+</html>`;
+}
 
-			<section>
-				${productCards}
-			</section>
-		</body>
-		</html>`;
-		}
+function renderStoreMarkdown(): string {
+	const productLines = products
+		.map(
+			(product) =>
+				`- **${product.name}** — ${product.description}. Price: ${product.price.toFixed(2)} ${product.currency}. In stock: ${product.quantity > 0 ? 'yes' : 'no'}.`,
+		)
+		.join('\n');
+
+	return `# Agent-Ready Store
+
+A small store designed for humans and AI agents.
+
+## Products
+
+${productLines}
+`;
+}
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
@@ -53,9 +57,22 @@ export default {
 			return new Response('Not found', { status: 404 });
 		}
 
+		const acceptsMarkdown =
+			request.headers.get('accept')?.includes('text/markdown') ?? false;
+
+		if (acceptsMarkdown) {
+			return new Response(renderStoreMarkdown(), {
+				headers: {
+					'content-type': 'text/markdown; charset=UTF-8',
+					vary: 'Accept',
+				},
+			});
+		}
+
 		return new Response(renderStorePage(), {
 			headers: {
 				'content-type': 'text/html; charset=UTF-8',
+				vary: 'Accept',
 			},
 		});
 	},
