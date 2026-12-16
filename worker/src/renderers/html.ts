@@ -1,9 +1,5 @@
 import type { Product } from "../catalog";
-
-const formatter = new Intl.NumberFormat("en-IE", {
-    style: "currency",
-    currency: "EUR"
-});
+import { formatPrice } from "./formatPrice";
 
 function escapeHTML(value: string): string {
     return value
@@ -20,7 +16,7 @@ export function renderHTML(products: readonly Product[]): string {
 
     const productCards = products.map(product => {
         const isAvailable = product.stock > 0;
-        const price = formatter.format(product.priceInCents / 100);
+        const price = formatPrice(product.priceInCents);
 
         return `
             <article>

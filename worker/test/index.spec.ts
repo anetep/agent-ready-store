@@ -29,4 +29,21 @@ describe("Storefront", () => {
 		expect(html).toContain("Mechanical Keyboard");
 		expect(html).toContain("€89.99");
 	});
+
+	it("serves Markdown when requested through the Accept header", async () => {
+		const response = await exports.default.fetch("https://example.com", {
+			headers: {
+				Accept: "text/markdown"
+			}
+		});
+		const markdown = await response.text();
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-type")).toContain("text/markdown");
+		expect(response.headers.get("Vary")).toContain("Accept")
+		expect(markdown).toContain("# Agent-Ready Store");
+		expect(markdown).toContain("## Mechanical Keyboard");
+		expect(markdown).toContain("€89.99");
+		expect(markdown).toContain("Out of stock")
+		expect(response.headers.get("Cache-Control")).toBe("no-store");
+	});
 });
