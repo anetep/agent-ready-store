@@ -5,26 +5,188 @@ const formatter = new Intl.NumberFormat("en-IE", {
     currency: "EUR"
 });
 
+function escapeHTML(value: string): string {
+    return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
+
 export function renderHTML(products: readonly Product[]): string {
     const title = "Agent-Ready Store";
-    const description = "Fictional store"
-    const productCards = products.map(product => `
-        <article>
-            <h2>${product.name}</h2>
-            <h4>${product.description}</h4>
-            <h5>${product.category}</h5>
-            <p>${formatter.format(product.priceInCents / 100)}</p>
-            <p>${product.stock > 0 ? "In stock" : "Out"}</p>
-        </article>
-    `).join("");
+    const description = "A fictional catalog of technology essentials for your workspace.";
 
-    return `
-        <header>
+    const productCards = products.map(product => {
+        const isAvailable = product.stock > 0;
+        const price = formatter.format(product.priceInCents / 100);
+
+        return `
+            <article>
+                <span class="category">
+                    ${escapeHTML(product.category)}
+                </span>
+
+                <h2>${escapeHTML(product.name)}</h2>
+
+                <p class="description">
+                    ${escapeHTML(product.description)}
+                </p>
+
+                <div class="product-details">
+                    <strong class="price">${price}</strong>
+
+                    <span class="stock ${isAvailable ? "available" : "unavailable"}">
+                        ${isAvailable ? "In stock" : "Out of stock"}
+                    </span>
+                </div>
+            </article>
+        `;
+    }).join("");
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>${title}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, sans-serif;
+            background: #f7f8fa;
+            color: #172033;
+        }
+
+        header {
+            background: #172033;
+            color: white;
+            border-top: 5px solid #f6821f;
+            padding: 48px 24px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3rem);
+            letter-spacing: -1.5px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            margin: 12px 0 0;
+        }
+
+        main {
+            padding: 40px 24px;
+        }
+
+        .catalog {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(min(100%, 290px), 1fr)
+            );
+            gap: 20px;
+        }
+
+        article {
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+        }
+
+        .category {
+            color: #b45309;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            margin: 12px 0;
+            font-size: 1.25rem;
+        }
+
+        .description {
+            flex: 1;
+            color: #526074;
+            line-height: 1.6;
+            margin: 0 0 24px;
+        }
+
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .stock {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+
+        .available {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .unavailable {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 32px 20px;
+            }
+
+            main {
+                padding: 24px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container">
             <h1>${title}</h1>
-            <h2>${description}</h2>
-        </header>
-        <div>
-            ${productCards}
+            <p>${description}</p>
         </div>
-        `
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="catalog" aria-label="Product catalog">
+                ${productCards}
+            </section>
+        </div>
+    </main>
+</body>
+</html>`;
 }
