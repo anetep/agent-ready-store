@@ -10,19 +10,23 @@ import worker from "../src/index";
 // `Request` to pass to `worker.fetch()`.
 const IncomingRequest = Request<unknown, IncomingRequestCfProperties>;
 
-describe("Hello World worker", () => {
-	it("responds with Hello World! (unit style)", async () => {
+describe("Storefront", () => {
+	it("renders the product catalog as HTML (unit style)", async () => {
 		const request = new IncomingRequest("http://example.com");
 		// Create an empty context to pass to `worker.fetch()`.
 		const ctx = createExecutionContext();
 		const response = await worker.fetch(request, env, ctx);
 		// Wait for all `Promise`s passed to `ctx.waitUntil()` to settle before running test assertions
 		await waitOnExecutionContext(ctx);
-		expect(await response.text()).toMatchInlineSnapshot(`"Hello World!"`);
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-type")).toContain("text/html");
 	});
 
-	it("responds with Hello World! (integration style)", async () => {
+	it("serves the HTML storefront over HTTP (integration style)", async () => {
 		const response = await exports.default.fetch("https://example.com");
-		expect(await response.text()).toMatchInlineSnapshot(`"Hello World!"`);
+		const html = await response.text();
+		expect(html).toContain("Agent-Ready Store");
+		expect(html).toContain("Mechanical Keyboard");
+		expect(html).toContain("€89.99");
 	});
 });
