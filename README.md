@@ -35,7 +35,9 @@ I used the MCP TypeScript client to make real tool calls and wrote the selection
 
 ## Discovery and WebMCP
 
-I used [Is It Agent Ready?](https://isitagentready.com/) to see what a client could discover about the store. My first scan scored 8/100. After adding crawler rules, discovery links and metadata for the MCP server, I recorded 67/100. That was before I added WebMCP.
+I used [Is It Agent Ready?](https://isitagentready.com/) throughout development. The store scored **8/100** on my first scan and **67/100** after I added crawler rules, discovery links and MCP metadata. After I added declarative WebMCP to the search form, the scan on 17 December 2026 reported **75/100 (Level 4, Agent-Integrated)**.
+
+The scanner still couldn’t validate DNSSEC for DNS-based agent discovery. It also found no Agent Skills index or Agentic Resource Discovery (ARD) manifest. Commerce wasn’t assessed.
 
 The most useful discovery test for me was the difference between knowing the MCP endpoint and finding it. I could already call the tools by supplying `/mcp` to the MCP Inspector. The dashboard now starts from the site origin and reads the server card to find the endpoint.
 
