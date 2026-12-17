@@ -19,7 +19,7 @@ export function renderHTML(products: readonly Product[]): string {
         const price = formatPrice(product.priceInCents);
 
         return `
-            <article>
+            <article data-product-id="${product.id}">
                 <span class="category">
                     ${escapeHTML(product.category)}
                 </span>
