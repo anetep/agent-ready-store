@@ -1,0 +1,32 @@
+export function renderApiDocs(origin: string): string {
+    return [
+        "# Agent-Ready Store API",
+        "",
+        "A fictional product catalog accessible through MCP.",
+        "All tools are read-only.",
+        "",
+        "## Connection",
+        "",
+        `Endpoint: ${origin}/mcp`,
+        "Transport: Streamable HTTP",
+        "Authentication: None",
+        "",
+        "## Available tools",
+        "",
+        "### list_products",
+        "Returns all products in the catalog.",
+        "",
+        "### search_products",
+        "Searches products by name or description.",
+        "Input: query (string, 1-100 characters after trimming).",
+        "",
+        "### get_product_details",
+        "Returns product details by ID.",
+        "Input: id (positive integer).",
+        "",
+        "## Product data",
+        "",
+        "Prices are expressed in euro cents.",
+        "Stock represents the number of available units."
+    ].join("\n");
+}
