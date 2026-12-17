@@ -17,6 +17,7 @@
     "wrangler": "^4.173.1"
   },
   "dependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/server": "^2.4.0",
     "agents": "^0.37.0",
     "zod": "^4.6.7"
