@@ -121,3 +121,57 @@ describe("Agent readiness - agent journey", () => {
         expect(report.passed).toBe(true);
     });
 });
+
+
+describe("Agent readiness dashboard", () => {
+    it("recommends a product when all representations agree", async () => {
+        const response = await exports.default.fetch(
+            "http://localhost:8787/readiness?budget=100"
+        );
+
+        expect(response.status).toBe(200);
+
+        const html = await response.text();
+
+        expect(html).toContain("3/3 passed");
+        expect(html).toContain("Mechanical Keyboard");
+        expect(html).toContain("Selected product");
+        expect(html).not.toContain("Recommendation withheld");
+    });
+
+    it("withholds recommendations when prices differ", async () => {
+        const response = await exports.default.fetch(
+            "http://localhost:8787/readiness?budget=100&simulate=true"
+        );
+
+        expect(response.status).toBe(200);
+
+        const html = await response.text();
+
+        expect(html).toContain("2/3 passed");
+        expect(html).toContain("€0.90");
+        expect(html).toContain("Recommendation withheld");
+        expect(html).not.toContain("Selected product");
+    });
+
+    it("reports when no product meets the budget", async () => {
+        const response = await exports.default.fetch(
+            "http://localhost:8787/readiness?budget=50"
+        );
+
+        expect(response.status).toBe(200);
+
+        const html = await response.text();
+
+        expect(html).toContain("No matching product");
+        expect(html).not.toContain("Selected product");
+    });
+
+    it("rejects invalid budgets", async () => {
+        const response = await exports.default.fetch(
+            "http://localhost:8787/readiness?budget=-10"
+        );
+
+        expect(response.status).toBe(400);
+    });
+});

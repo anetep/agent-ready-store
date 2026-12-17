@@ -37,7 +37,8 @@ type RepresentationCheck = {
 export async function checkRepresentationAccuracy(
     origin: string,
     fetcher: Fetcher,
-    product: ProductData
+    product: ProductData,
+    simulateMismatch: boolean = false
 ) {
     const [htmlResponse, markdownResponse] = await Promise.all([
         fetcher(origin, {
@@ -73,10 +74,17 @@ export async function checkRepresentationAccuracy(
         product.id
     );
 
-    const productMarkdown = extractProductFromMarkdown(
+    const originalMarkdown = extractProductFromMarkdown(
         markdown,
         product.id
     );
+
+    const productMarkdown = simulateMismatch
+        ? originalMarkdown?.replace(
+            /^- Price: .+$/m,
+            "- Price: €0.90"
+        )
+        : originalMarkdown;
 
     const htmlName = productHTML
         ?.match(/<h2>(.*?)<\/h2>/)?.[1]?.trim();

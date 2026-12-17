@@ -165,6 +165,19 @@ export function renderHTML(products: readonly Product[]): string {
                 padding: 24px 16px;
             }
         }
+
+        .readiness-link {
+            display: inline-block;
+            margin-top: 16px;
+            color: #fed7aa;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .readiness-link:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
@@ -174,6 +187,9 @@ export function renderHTML(products: readonly Product[]): string {
             <h1>${title}</h1>
             <p>${description}</p>
         </div>
+        <a class="readiness-link" href="/readiness">
+            View agent readiness →
+        </a>
     </header>
 
     <main>
