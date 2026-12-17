@@ -1,14 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
-
+import { serverInfo } from "./serverInfo";
 import { searchProducts, getProductDetails } from "./catalog";
 
 function createServer() {
-    const server = new McpServer({
-        name: "agent-ready-store",
-        version: "1.0.0"
-    });
+    const server = new McpServer(serverInfo);
 
     // List all products
     server.registerTool(

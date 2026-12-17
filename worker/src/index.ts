@@ -4,6 +4,7 @@ import { renderMarkdown } from "./renderers/markdown";
 import { mcpHandler } from "./mcp";
 import { renderRobots } from "./discovery/robots";
 import { renderSitemap } from "./discovery/sitemap";
+import { createMcpServerCard } from "./discovery/mcpServerCard";
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
@@ -33,6 +34,11 @@ export default {
 
 		if (url.pathname === "/mcp") {
 			return mcpHandler(request, env, ctx);
+		}
+
+		if (url.pathname === "/.well-known/mcp/server-card.json") {
+			const data = createMcpServerCard(url.origin);
+			return Response.json(data);
 		}
 
 		if (url.pathname !== "/") {
