@@ -1,9 +1,16 @@
 import { searchProducts } from "./catalog";
 import { renderHTML } from "./renderers/html";
 import { renderMarkdown } from "./renderers/markdown";
+import { mcpHandler } from "./mcp";
 
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
+		const url = new URL(request.url);
+
+		if (url.pathname === "/mcp") {
+			return mcpHandler(request, env, ctx);
+		}
+
 		const products = searchProducts("");
 		const accept = request.headers.get("Accept")
 
