@@ -2,6 +2,7 @@ import { exports } from "cloudflare:workers";
 import { describe, it, expect } from "vitest";
 import { extractProductFromHTML, extractProductFromMarkdown } from "../src/evaluation/extractProduct"
 import { runAgentJourney } from "../src/evaluation/agentJourney";
+import { checkRepresentationAccuracy } from "../src/evaluation/representationAccuracy";
 
 const expectedProduct = {
     id: 1,
@@ -97,5 +98,26 @@ describe("Agent readiness - agent journey", () => {
         const result = await runAgentJourney(origin, fetcher, 8999);
 
         expect(result.selectedProduct).toBeNull();
+    });
+
+    it("returns consistent product information across HTML, Markdown and MCP", async () => {
+        const journey = await runAgentJourney(
+            origin,
+            fetcher,
+            10000
+        );
+
+        if (!journey.selectedProduct) {
+            throw new Error("Expected an eligible product");
+        }
+
+        const report = await checkRepresentationAccuracy(
+            origin,
+            fetcher,
+            journey.selectedProduct
+        );
+
+        expect(report.checks).toHaveLength(3);
+        expect(report.passed).toBe(true);
     });
 });

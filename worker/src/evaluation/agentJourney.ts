@@ -5,7 +5,7 @@ import {
 
 import { z } from "zod";
 
-type Fetcher = (
+export type Fetcher = (
     url: string | URL,
     init?: RequestInit
 ) => Promise<Response>;
