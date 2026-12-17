@@ -46,4 +46,30 @@ describe("Storefront", () => {
 		expect(markdown).toContain("Out of stock")
 		expect(response.headers.get("Cache-Control")).toBe("no-store");
 	});
+
+	it("filters products using the query parameter", async () => {
+		const response = await exports.default.fetch(
+			"https://example.com/?query=keyboard"
+		);
+
+		const html = await response.text();
+
+		expect(response.status).toBe(200);
+		expect(html).toContain("Mechanical Keyboard");
+		expect(html).toContain("Ergonomic Keyboard");
+		expect(html).not.toContain("Wireless Mouse");
+	});
+
+	it("exposes product search through declarative WebMCP", async () => {
+		const response = await exports.default.fetch(
+			"https://example.com/"
+		);
+
+		const html = await response.text();
+
+		expect(html).toContain('toolname="search_products"');
+		expect(html).toContain("tooldescription=");
+		expect(html).toContain("toolparamdescription=");
+		expect(html).toContain("toolautosubmit");
+	});
 });

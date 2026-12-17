@@ -180,7 +180,8 @@ export default {
 			})
 		}
 
-		const products = searchProducts("");
+		const query = url.searchParams.get("query") ?? "";
+		const products = searchProducts(query);
 		const accept = request.headers.get("Accept")
 
 		if (accept?.includes("text/markdown")){

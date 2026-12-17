@@ -170,13 +170,47 @@ export function renderHTML(products: readonly Product[]): string {
             display: inline-block;
             margin-top: 16px;
             color: #fed7aa;
-            text-decoration: none;
+            text-decoration: underline;
             font-weight: 500;
             font-size: 15px;
         }
 
-        .readiness-link:hover {
-            text-decoration: underline;
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            font: inherit;
+        }
+
+        .search-form button {
+            background: #c64c08;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 12px 24px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-form button:hover {
+            background: #a83d04;
+        }
+
+        .search-form a {
+            color: #475569;
+            font-size: 14px;
         }
     </style>
 </head>
@@ -186,16 +220,39 @@ export function renderHTML(products: readonly Product[]): string {
         <div class="container">
             <h1>${title}</h1>
             <p>${description}</p>
+
+            <a class="readiness-link" href="/readiness">
+                View agent readiness
+            </a>
         </div>
-        <a class="readiness-link" href="/readiness">
-            View agent readiness →
-        </a>
     </header>
 
     <main>
         <div class="container">
+            <form
+                class="search-form"
+                method="GET"
+                action="/"
+                toolname="search_products"
+                tooldescription="Search the store catalog for products by name or description."
+                toolautosubmit
+            >
+                <input
+                    type="search"
+                    name="query"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                    toolparamdescription="Product name or keyword, such as keyboard, mouse or Bluetooth."
+                    maxlength="100"
+                    required
+                >
+
+                <button type="submit">Search</button>
+
+                <a href="/">Clear</a>
+            </form>
             <section class="catalog" aria-label="Product catalog">
-                ${productCards}
+               ${productCards || "<p>No products found.</p>"}
             </section>
         </div>
     </main>
